@@ -226,6 +226,7 @@ h3 {
   border: 1px solid var(--border);
   border-radius: var(--large-radius);
   box-shadow: 0 6px 18px #20243a14;
+  position: relative;
 }
 
 .product-image {
@@ -254,6 +255,7 @@ h3 {
   background: var(--surface);
   border: 0;
   border-radius: 50%;
+  z-index: 2;
 }
 
 .product-card.is-favorite .favorite-button-wrapper {
