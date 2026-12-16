@@ -17,26 +17,73 @@ fetch(`data/${folderName}/products.json`)
     boutonFavori();
   
 });
-function boutonFavori() {
-      let boutons = document.querySelectorAll(".favorite-button")
-    boutons.forEach(bouton=> {
-  bouton.addEventListener("click",function () {
-  let productCard = bouton.closest(".product-card");
-  productCard.classList.toggle("is-favorite");
- 
-  
-})
-  
-});
-    
+let favoritesCount = document.getElementById("favorites-count");
+let favorites = [];
+
+//fonction pour récupérer les favoris 
+function getFavorites() {
+    return JSON.parse(localStorage.getItem('favorites')) || [];
 }
 
+// fonction pour lire les favoris
+function saveFavorites(favorites) {
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+}
+
+favorites = getFavorites();
+favoritesCount.textContent = favorites.length;
+
+function boutonFavori() {
+
+    let boutons = document.querySelectorAll(".favorite-button");
+
+    boutons.forEach(bouton => {
+
+        bouton.addEventListener("click", function () {
+
+            let productCard = bouton.closest(".product-card");
+
+            const productId = Number(productCard.getAttribute("data-id"));
+
+            let favorites = getFavorites();
+
+            if (favorites.includes(productId)) {
+
+                // Retirer le produit des favoris
+                favorites = favorites.filter(id => id !== productId);
+
+                productCard.classList.toggle("is-favorite");
+
+            } else {
+
+                // Ajouter le produit aux favoris
+                favorites.push(productId);
+                productCard.classList.toggle("is-favorite");
+            }
+
+            saveFavorites(favorites);
+
+            favoritesCount.textContent = favorites.length;
+
+        });
+
+    });
+
+}
+
+    
 
 
 function createProductCard(produit) {
-  
+     let classeFavori = "";
+   if (getFavorites().includes(Number(produit.id))) {
+    classeFavori = 'is-favorite';
+}
+
+  // data-id permet de récupérer l'id d'un produit
     let carte = `
-    <article class="product-card">
+    
+     <article class="product-card" data-id="${produit.id}">
         <div class="product-image">
         <a href="product.html?id=${produit.id}">
             <img src="${produit.images[0]}" alt="Image de ${produit.title}">
@@ -62,7 +109,7 @@ function createProductCard(produit) {
         </div>
         
         <div class="favorite-button-wrapper hidden">
-            <button class="favorite-button" type="button" aria-label="Ajouter ${produit.title} aux favoris">
+            <button class="favorite-button ${classeFavori}" type="button" aria-label="Ajouter ${produit.title} aux favoris">
                 <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 <i class="fa-solid fa-heart hidden" aria-hidden="true"></i>
             </button>
@@ -73,42 +120,37 @@ function createProductCard(produit) {
 }
 
 //tri 
-document.getElementById("sort-products").addEventListener('change',(event) => {
+
+document.getElementById("sort-products").addEventListener("change", (event) => {
+
     let tri = event.target.value;
-    productsContainer.innerHTML = "";
+
+    let copie = products.slice();
+
     if (tri == "price-ascending") {
-        products.sort((a, b) => a.price - b.price);
-        products.forEach(produit => {
-            createProductCard(produit);
-        });
-  
+        copie.sort((a, b) => a.price - b.price);
     }
-    else if(tri == "price-descending"){
-        products.sort((a, b) => b.price - a.price);
-       
+    else if (tri == "price-descending") {
+        copie.sort((a, b) => b.price - a.price);
     }
-
-    else if(tri == "rating-ascending"){
-        products.sort((a, b) => a.rating- b.rating);
-       
+    else if (tri == "rating-ascending") {
+        copie.sort((a, b) => a.rating - b.rating);
     }
-    
-     else if(tri == "rating-descending"){
-        products.sort((a, b) => b.rating- a.rating);
-        
+    else if (tri == "rating-descending") {
+        copie.sort((a, b) => b.rating - a.rating);
+    }
+    else if (tri == "alphabetical") {
+        copie.sort((a, b) => a.title.localeCompare(b.title));
     }
 
-      else if(tri == "alphabetical"){
-        products.sort((a, b) => a.title.localeCompare(b.title));
-        
-    }
-        
-        
-    
-    products.forEach(produit => {
-            createProductCard(produit);
-        });
+    productsContainer.innerHTML = "";
+
+    copie.forEach(produit => {
+        createProductCard(produit);
+    });
+
     boutonFavori();
+
 });
 
 // filtrage par marque
