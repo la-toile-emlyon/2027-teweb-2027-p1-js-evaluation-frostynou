@@ -3,36 +3,127 @@ const folderName = "smartphones";
 let products;
 
 let productsContainer = document.querySelector("#productsContainer");
-
-fetch(`data/${folderName}/products.json`)
-.then(res => res.json())
-.then(data => {
-    console.log(data);
-    products = data.products;
-    console.log(products)
-    products.forEach(produit => {
-      
-        createProductCard(produit);
-    });
-    boutonFavori();
-  
-});
 let favoritesCount = document.getElementById("favorites-count");
 let favorites = [];
+let productsContainerFavori = document.getElementById("productsContainerFavori");
 
-//fonction pour récupérer les favoris 
+// Récupérer les favoris
 function getFavorites() {
-    return JSON.parse(localStorage.getItem('favorites')) || [];
+    return JSON.parse(localStorage.getItem("favorites") || "[]")
+        ;
 }
 
-// fonction pour lire les favoris
+// Enregistrer les favoris
 function saveFavorites(favorites) {
-    localStorage.setItem('favorites', JSON.stringify(favorites));
+    localStorage.setItem("favorites", JSON.stringify(favorites));
 }
 
+// Mettre à jour le compteur
+function updateFavoritesCount() {
+    if (favoritesCount) {
+        favoritesCount.textContent = "Nombre de favori : " + getFavorites().length;
+    }
+}
+updateFavoritesCount();
+// Récupérer les favoris au chargement
 favorites = getFavorites();
-favoritesCount.textContent = favorites.length;
 
+
+
+// Récupérer les produits
+fetch(`data/${folderName}/products.json`)
+    .then(res => res.json())
+    .then(data => {
+
+        console.log(data);
+
+        products = data.products;
+
+        console.log(products);
+        console.log(favorites);
+        // Afficher les produits
+        products.forEach(produit => {
+            createProductCard(produit);
+        });
+
+        // Activer les boutons favoris
+        boutonFavori();
+
+    })
+    .catch(error => {
+        console.error("Erreur lors du chargement des produits :", error);
+    });
+
+
+// Créer une carte produit
+function createProductCard(produit) {
+
+    let classeFavori = "";
+
+    // Vérifie si le produit est déjà dans les favoris
+    if (getFavorites().includes(Number(produit.id))) {
+        classeFavori = "is-favorite";
+    }
+
+    let carte = `
+        <article class="product-card ${classeFavori}" data-id="${produit.id}">
+            <div class="product-image">
+                <a href="product.html?id=${produit.id}">
+                    <img src="${produit.images[0]}" alt="Image de ${produit.title}">
+                </a>
+            </div>
+            <div class="product-info">
+
+                <p class="product-brand">${produit.brand}</p>
+
+                <h3>${produit.title}</h3>
+
+                <p class="product-description">
+                    ${produit.description}
+                </p>
+             <div class="product-meta flex align-center space-between">
+
+                    <span class="product-rating">
+                        <i class="fa-solid fa-star" aria-hidden="true"></i>
+                        ${produit.rating}
+                    </span>
+
+                    <span class="product-stock">
+                        ${produit.stock} en stock
+                    </span>
+
+                </div>
+
+                <p class="product-price">
+                    ${produit.price} €
+                    <button class="button button-primary" data-id="${produit.id}"type="button">Ajouter au panier</button>
+                </p>
+
+            </div>
+
+            <div class="favorite-button-wrapper">
+
+                <button class="favorite-button ${classeFavori}"
+                    type="button"
+                    aria-label="Ajouter ${produit.title} aux favoris">
+
+                    <i class="fa-regular fa-heart" aria-hidden="true"></i>
+
+                    <i class="fa-solid fa-heart hidden" aria-hidden="true"></i>
+
+                </button>
+
+            </div>
+            
+
+        </article>
+    `;
+
+    productsContainer.innerHTML += carte;
+}
+
+
+// boutons favoris
 function boutonFavori() {
 
     let boutons = document.querySelectorAll(".favorite-button");
@@ -52,18 +143,24 @@ function boutonFavori() {
                 // Retirer le produit des favoris
                 favorites = favorites.filter(id => id !== productId);
 
-                productCard.classList.toggle("is-favorite");
+                bouton.classList.remove("is-favorite");
+                productCard.classList.remove("is-favorite");
 
             } else {
 
                 // Ajouter le produit aux favoris
                 favorites.push(productId);
-                productCard.classList.toggle("is-favorite");
+
+                bouton.classList.add("is-favorite");
+                productCard.classList.add("is-favorite");
+
             }
 
+            // Enregistre les favoris
             saveFavorites(favorites);
 
-            favoritesCount.textContent = favorites.length;
+            //met à jour le compteur
+            updateFavoritesCount();
 
         });
 
@@ -71,81 +168,37 @@ function boutonFavori() {
 
 }
 
-    
 
-
-function createProductCard(produit) {
-     let classeFavori = "";
-   if (getFavorites().includes(Number(produit.id))) {
-    classeFavori = 'is-favorite';
-}
-
-  // data-id permet de récupérer l'id d'un produit
-    let carte = `
-    
-     <article class="product-card" data-id="${produit.id}">
-        <div class="product-image">
-        <a href="product.html?id=${produit.id}">
-            <img src="${produit.images[0]}" alt="Image de ${produit.title}">
-            </a>
-        </div>
-
-        <div class="product-info">
-            <p class="product-brand">${produit.brand}</p>
-            <h3>${produit.title}</h3>
-
-            <p class="product-description">${produit.description}</p>
-
-            <div class="product-meta flex align-center space-between">
-                <span class="product-rating">
-                    <i class="fa-solid fa-star" aria-hidden="true"></i>
-                    ${produit.rating}
-                </span>
-
-                <span class="product-stock">${produit.stock} en stock</span>
-            </div>
-
-            <p class="product-price">${produit.price} €</p>
-        </div>
-        
-        <div class="favorite-button-wrapper hidden">
-            <button class="favorite-button ${classeFavori}" type="button" aria-label="Ajouter ${produit.title} aux favoris">
-                <i class="fa-regular fa-heart" aria-hidden="true"></i>
-                <i class="fa-solid fa-heart hidden" aria-hidden="true"></i>
-            </button>
-        </div>
-    </article>
-`;
-    productsContainer.innerHTML += carte;
-}
-
-//tri 
-
+// tri
 document.getElementById("sort-products").addEventListener("change", (event) => {
 
     let tri = event.target.value;
 
-    let copie = products.slice();
+    let produitCopie = products.slice();
 
     if (tri == "price-ascending") {
-        copie.sort((a, b) => a.price - b.price);
+        produitCopie.sort((a, b) => a.price - b.price);
     }
+
     else if (tri == "price-descending") {
-        copie.sort((a, b) => b.price - a.price);
+        produitCopie.sort((a, b) => b.price - a.price);
     }
+
     else if (tri == "rating-ascending") {
-        copie.sort((a, b) => a.rating - b.rating);
+        produitCopie.sort((a, b) => a.rating - b.rating);
     }
+
     else if (tri == "rating-descending") {
-        copie.sort((a, b) => b.rating - a.rating);
+        produitCopie.sort((a, b) => b.rating - a.rating);
     }
+
     else if (tri == "alphabetical") {
-        copie.sort((a, b) => a.title.localeCompare(b.title));
+        produitCopie.sort((a, b) => a.title.localeCompare(b.title));
     }
 
     productsContainer.innerHTML = "";
 
-    copie.forEach(produit => {
+    produitCopie.forEach(produit => {
         createProductCard(produit);
     });
 
@@ -153,69 +206,68 @@ document.getElementById("sort-products").addEventListener("change", (event) => {
 
 });
 
+
 // filtrage par marque
-document.querySelector('.brand-options').addEventListener('change', (event) => {
+document.querySelector(".brand-options").addEventListener("change", (event) => {
+
     const texte = event.target.value.toLowerCase();
-      productsContainer.innerHTML="";
-      
+
+    productsContainer.innerHTML = "";
+
     let produitsFiltres = products.filter(p =>
         p.brand.toLowerCase().includes(texte)
     );
-    
+
     produitsFiltres.forEach(produit => {
-        
         createProductCard(produit);
-        
     });
-   boutonFavori();
+
+    boutonFavori();
+
 });
 
-// filtrage par prix maximum 
-document.querySelector('#max-price').addEventListener('change', (event) => {
+
+// filtrage par prix maximum
+document.querySelector("#max-price").addEventListener("change", (event) => {
+
     const prixMaximum = Number(event.target.value);
 
-      productsContainer.innerHTML="";
-      
+    productsContainer.innerHTML = "";
+
     let produitsFiltres = products.filter(p =>
         p.price <= prixMaximum
     );
-    
+
     produitsFiltres.forEach(produit => {
-        
         createProductCard(produit);
-        
     });
-   boutonFavori();
+
+    boutonFavori();
+
 });
+
 
 let labelPrixMaximum = document.querySelector(".control-hint");
+
 let inputPrixMaximum = document.getElementById("max-price");
 
-// rajoute un évènement sur le cursor pour modifier le prix 
-inputPrixMaximum.addEventListener("input",(event) => {
+inputPrixMaximum.addEventListener("input", (event) => {
+
     labelPrixMaximum.textContent = event.target.value + " €";
+
 });
 
 
+// recherche par nom
+let input = document.getElementById("search-products");
 
-
-// document.querySelector('.button-primary').addEventListener('click', (event) => {
-//     let inputRecherche = event.target.value.toLowerCase();
-//     createProductCard(produits.filter((p) => p.brand
-// .includes(inputRecherche)));
-// });
-
-
-// recherche par nom de produit
-let input = document.getElementById("search-products")
-
-document.querySelector('.button-primary').addEventListener('click', (event) => {
+document.querySelector(".button-primary").addEventListener("click", (event) => {
 
     const texte = input.value.toLowerCase();
-    
+
     productsContainer.innerHTML = "";
 
-    const produitsRecherche = products.filter((p) =>
+    const produitsRecherche = products.filter(p =>
         p.title.toLowerCase().includes(texte)
     );
 
@@ -224,4 +276,5 @@ document.querySelector('.button-primary').addEventListener('click', (event) => {
     });
 
     boutonFavori();
+
 });

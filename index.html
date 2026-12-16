@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head id="accueil">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Découvrez notre sélection de smartphones.">
@@ -17,12 +17,13 @@
 <body>
   <header class="site-header">
     <div class="container flex align-center space-between">
-      <a class="brand-logo" href="" aria-label="La Toile, accueil">la toile<span>.</span></a>
+      <a class="brand-logo" href="index.html" aria-label="La Toile, accueil">la toile<span>.</span></a>
       <nav aria-label="Navigation principale">
         <ul class="main-menu flex align-center">
           <li><a href="">Accueil</a></li>
-          <li><a href="">Nos smartphones</a></li>
-          <li><a href="">Contact</a></li>
+          <li><a href="#catalog-title">Nos smartphones</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="favorites.html">Mes favoris</a></li>
         </ul>
         
       </nav>
@@ -87,33 +88,7 @@
         <!-- Les cartes produits seront ajoutées ici par JavaScript -->
 
         <!-- Exemple final carte produit à intégrer avec JS -->
-      <article class="product-card">
-          <a href="product.html" class="product-link">
-            <div class="product-image">
-              <img src="data/smartphones/media/iphone-5s/thumbnail.webp" alt="iPhone 5s, vue de face">
-
-            </div>
-            <div class="product-info">
-              <p class="product-brand">Apple</p>
-              <h3>iPhone 5s</h3>
-              <p class="product-description">L’iPhone 5s est un smartphone classique, réputé pour son format compact et
-                ses fonctionnalités avancées à sa sortie. Bien qu’il s’agisse d’un modèle ancien, il offre toujours une
-                expérience utilisateur fiable.</p>
-              <div class="product-meta flex align-center space-between">
-                <span class="product-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> 2,83</span>
-                <span class="product-stock">25 en stock</span>
-              </div>
-              <p class="product-price">199,99 €</p>
-            </div>
-          </a>
-          <!-- Boutton des favoris -->
-          <div class="favorite-button-wrapper hidden">
-            <button class="favorite-button" type="button" aria-label="Ajouter iPhone 5s aux favoris">
-              <i class="fa-regular fa-heart" aria-hidden="true"></i>
-              <i class="fa-solid fa-heart hidden" aria-hidden="true"></i>
-            </button>
-          </div>
-        </article>
+  
       </section>
     </section>
   </main>

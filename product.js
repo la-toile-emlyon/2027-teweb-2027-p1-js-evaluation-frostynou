@@ -14,8 +14,8 @@ fetch(`data/${folderName}/products.json`)
         let produit = products.find(p => p.id == productId);
        
         console.log(products)
-        // let documentTitre = document.getElementById("title")
-        // documentTitre.textContent = produit.title + " — La Toile";
+        let documentTitre = document.getElementById("title")
+        documentTitre.textContent = produit.title + " — La Toile";
         // document.getElementById("listTitle").textContent = produit.title
        
         createMain(produit);
@@ -25,7 +25,6 @@ fetch(`data/${folderName}/products.json`)
 
 
 function createMain(produit) {
-    produitMain.innerHTML = ""
     
     let contentMain = `
     <nav class="product-breadcrumb" aria-label="Fil d’Ariane">
@@ -83,5 +82,6 @@ function createMain(produit) {
  
    
 `;
+produitMain.innerHTML = ""
     produitMain.innerHTML += contentMain;
 }
